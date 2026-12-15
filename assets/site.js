@@ -100,8 +100,12 @@ if(form){
     try{
       const response=await fetch('/api/enquiry',{method:'POST',body:new URLSearchParams(new FormData(form)),headers:{Accept:'application/json'}});
       if(response.ok&&(await response.json()).ok){location.assign('/thank-you.html');return}
+      if(response.status===429){
+        status.textContent='Too many requests. Your details are still on this page. Please wait before sending again.';
+        return;
+      }
       status.textContent=response.status===400?'Check the details you entered and try again.':'We could not confirm delivery. Please try again shortly.';
     }catch{status.textContent='Please check your connection and try again.'}
-    submit.disabled=false;
+    finally{submit.disabled=false;}
   });
 }
