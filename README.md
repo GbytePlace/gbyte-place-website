@@ -11,4 +11,9 @@ The HTML pages share `assets/styles.css`, `assets/script.js`, and the logo mark.
 3. Check desktop and mobile layouts, keyboard navigation, links, forms, and response headers. Confirm production pages remain indexable, with noindex retained on the thank-you and 404 pages.
 4. Merge only after review and approval. Merging to `main` may trigger a Vercel production deployment; verify the production site afterward.
 
-The 2026-10-25 synchronization uses the approved production files recorded in the launch package. Form delivery was confirmed by the owner after launch. Online talent applications and CV submissions are closed. careers.html is a noindex closure page for old links; the only active website form is the business inquiry form.
+The 2026-10-25 synchronization uses the approved production files recorded in the launch package. Form delivery was confirmed by the owner after launch. 
+## Recruitment preview
+
+The only business form here is for client enquiries. Careers uses a read-only Vercel function. Configure CAREERS_HUB_ORIGIN separately for each deployment with the approved HTTPS Hub origin, without a trailing slash. Verify control of the exact host before configuration. A missing origin returns 503 and leaves practice available. No application, CV, token or Hub credential belongs in this project. Keep the page noindex until release approval.
+
+For a synthetic browser run serve this directory on 127.0.0.1 port 4174 alongside the private Hub loopback demo on port 4173. This path reads the local vacancy feed directly. Check the Vercel function separately before launch.
