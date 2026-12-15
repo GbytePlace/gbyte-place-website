@@ -17,3 +17,9 @@
   .nav-ready header nav{display:none;position:absolute;top:100%;left:0;width:100%;padding:24px;border-bottom:1px solid var(--line)}
   .nav-ready header nav.open{display:flex}
 }
+
+#jobs article{padding:1.5rem;border:1px solid #ac9783;border-radius:1rem;margin:1rem 0;overflow-wrap:anywhere}
+#jobs article p{white-space:pre-line}
+#jobs .button{white-space:normal}
+
+#process{padding-block:3rem}#practice{width:100%}
