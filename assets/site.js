@@ -109,3 +109,38 @@ if(form){
     finally{submit.disabled=false;}
   });
 }
+
+/* Aggregate traffic only. Never transmit query strings, referrer URLs or form data. */
+(()=>{
+  if(!['www.gbyteplace.com','gbyteplace.com'].includes(location.hostname)||
+    navigator.globalPrivacyControl||navigator.doNotTrack==='1'||window.doNotTrack==='1'||
+    navigator.webdriver||window.top!==window.self)return;
+  const page=location.pathname==='/'?'index':location.pathname.slice(1).replace(/\.html$/,'');
+  if(!["index","services","customer-service","virtual-assistance","technology","project-management","property-production","data-analytics","industries","how-it-works","about","operations","security","technology-hub","case-studies","careers","privacy","contact","build"].includes(page))return;
+  function channel(){
+    let host='';
+    try{host=new URL(document.referrer).hostname.toLowerCase()}catch{}
+    if(['www.gbyteplace.com','gbyteplace.com'].includes(host))return 'Internal';
+    const campaign=(new URLSearchParams(location.search).get('utm_source')||'').toLowerCase();
+    const named=new Map([['linkedin','LinkedIn'],['instagram','Instagram'],['facebook','Facebook'],['x','X'],['twitter','X'],['google','Google']]);
+    if(named.has(campaign))return named.get(campaign);
+    if(!host)return 'Direct / unknown';
+    if(/(^|\.)google\.(com|[a-z]{2}|co\.[a-z]{2}|com\.[a-z]{2})$/.test(host))return 'Google';
+    if(/(^|\.)(bing\.com|duckduckgo\.com|search\.yahoo\.com|ecosia\.org)$/.test(host))return 'Other search';
+    if(/(^|\.)(linkedin\.com|lnkd\.in)$/.test(host))return 'LinkedIn';
+    if(/(^|\.)instagram\.com$/.test(host))return 'Instagram';
+    if(/(^|\.)(facebook\.com|fb\.com)$/.test(host))return 'Facebook';
+    if(/(^|\.)(x\.com|twitter\.com|t\.co)$/.test(host))return 'X';
+    return 'Referral';
+  }
+  const nav=performance.getEntriesByType('navigation')[0];
+  function count(){
+    if(document.visibilityState!=='visible')return;
+    document.removeEventListener('visibilitychange',count);
+    const source=['reload','back_forward'].includes(nav?.type)?'Internal':channel();
+    fetch('/api/view',{method:'POST',credentials:'omit',referrerPolicy:'no-referrer',keepalive:true,
+      headers:{'Content-Type':'application/json'},body:JSON.stringify({page,source})}).catch(()=>{});
+  }
+  document.addEventListener('visibilitychange',count);
+  count();
+})();
