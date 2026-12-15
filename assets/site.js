@@ -38,11 +38,6 @@ if (service) {
   const value = new URLSearchParams(location.search).get('service');
   if ([...service.options].some(option => option.value === value)) service.value = value;
 }
-if (location.protocol === 'https:' || location.protocol === 'http:') {
-  document.querySelectorAll('input[name="_next"]').forEach(input => {
-    input.value = new URL('thank-you.html', location.href).href;
-  });
-}
 
 const form=document.querySelector('form');
 if(form){
@@ -70,7 +65,6 @@ if(form){
       field('email').closest('label').firstChild.textContent='Email address';
     }
   }
-  field('_subject').value=field('Form Type').value+' — GBYTE PLACE';
   if(brief){
     const details=document.querySelector('#details'), review=document.querySelector('#review'), next=document.querySelector('#forward');
     const show=ready=>{
@@ -92,18 +86,22 @@ if(form){
     form.addEventListener('submit',e=>{if(details.hidden){e.preventDefault();next.click()}});
   }
 }
-if(form && !['Privacy request','Assessment support'].includes(form.elements.namedItem('Form Type').value)){
-  form.addEventListener('submit',event=>{
+
+if(form){
+  const status=document.createElement('p');
+  status.setAttribute('role','status');
+  const submit=form.querySelector('[type=submit]');
+  submit.after(status);
+  form.addEventListener('submit',async event=>{
     if(event.defaultPrevented)return;
-    const values=new FormData(form);
-    let brief=form.querySelector('[name="Hub brief"]');
-    if(!brief){
-      brief=document.createElement('input');
-      brief.type='hidden';brief.name='Hub brief';form.append(brief);
-    }
-    const keys=['Company','First Name','Last Name','email','Form Type','Engagement','Seats','Experience','Hours','Start'];
-    const data=Object.fromEntries(keys.map(k=>[k,values.get(k)||'']));
-    data.Service=service.selectedOptions[0].textContent;
-    brief.value=JSON.stringify(data);
+    event.preventDefault();
+    if(submit.disabled)return;
+    submit.disabled=true;status.textContent='Sending…';
+    try{
+      const response=await fetch('/api/enquiry',{method:'POST',body:new URLSearchParams(new FormData(form)),headers:{Accept:'application/json'}});
+      if(response.ok&&(await response.json()).ok){location.assign('/thank-you.html');return}
+      status.textContent=response.status===400?'Check the details you entered and try again.':'We could not confirm delivery. Please try again shortly.';
+    }catch{status.textContent='Please check your connection and try again.'}
+    submit.disabled=false;
   });
 }
