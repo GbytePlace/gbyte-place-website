@@ -22,6 +22,15 @@ export default async function enquiry(req,res){
     const data=typeof req.body==='string'?Object.fromEntries(new URLSearchParams(req.body)):req.body;
     if(!data||typeof data!=='object'||Array.isArray(data)||data._honey||
        Object.values(data).some(value=>typeof value!=='string'))return res.status(400).json({ok:false});
+    // Preserve the requested specialism within the Hub's existing service categories.
+    const specialties = new Map([
+      ['devops','DevOps'], ['cloud-services','Cloud services'],
+      ['software-development','Software development'], ['healthcare','Healthcare administration']
+    ]);
+    if (specialties.has(data.Service) && typeof data.Message === 'string' && data.Message.trim()) {
+      data.Message = '[' + specialties.get(data.Service) + '] ' + data.Message;
+      data.Service = data.Service === 'healthcare' ? 'other' : 'technology';
+    }
     const body=JSON.stringify(data);
     if(Buffer.byteLength(body)>32000)return res.status(400).json({ok:false});
     const response=await fetch('https://gbyte-place-hub-pilot.onrender.com/api/public/enquiries',{
