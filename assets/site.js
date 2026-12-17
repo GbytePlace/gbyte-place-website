@@ -116,7 +116,7 @@ if(form){
     navigator.globalPrivacyControl||navigator.doNotTrack==='1'||window.doNotTrack==='1'||
     navigator.webdriver||window.top!==window.self)return;
   const page=location.pathname==='/'?'index':location.pathname.slice(1).replace(/\.html$/,'');
-  if(!["index","services","customer-service","virtual-assistance","technology","project-management","property-production","data-analytics","industries","how-it-works","about","operations","security","technology-hub","case-studies","careers","privacy","contact","build"].includes(page))return;
+  if(!["index","services","customer-service","virtual-assistance","technology","devops","cybersecurity","software-development","cloud-services","project-management","property-production","data-analytics","industries","how-it-works","about","operations","security","technology-hub","case-studies","careers","privacy","contact","build"].includes(page))return;
   function channel(){
     let host='';
     try{host=new URL(document.referrer).hostname.toLowerCase()}catch{}
