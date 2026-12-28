@@ -39,6 +39,57 @@ if (service) {
   if ([...service.options].some(option => option.value === value)) service.value = value;
 }
 
+const serviceBriefs = new Map([
+  ['customer-service', 'Which channels do you need covered? Include typical ticket or call volumes and any peak periods.'],
+  ['virtual-assistance', 'List the recurring tasks, approximate weekly volume and tools your team uses.'],
+  ['technology', 'Describe the users and systems you support, typical ticket volumes and any escalation needs.'],
+  ['cybersecurity', 'Describe the work, tools and coverage you need. Leave out credentials and sensitive system details.'],
+  ['devops', 'Describe the systems, release workflow and the improvements you need.'],
+  ['cloud-services', 'Share your cloud platforms, the work you need done and any migration or recovery deadlines.'],
+  ['software-development', 'Describe what you want built, your current technology and any delivery milestones.'],
+  ['project-management', 'Describe the project, team size, deadlines and the responsibilities you want us to take on.'],
+  ['data-analytics', 'Share the types of data you use, the reports you need and how often you need them.'],
+  ['property-production', 'Share your typical monthly tour volume, peak and quiet periods, tools and expected turnaround.'],
+  ['healthcare', 'Describe the workflow, approximate volume, systems and required credentials. Leave out patient information.'],
+  ['other', 'Describe the work, expected volume, tools and any specialist skills you need.']
+]);
+
+const engagementGuidance = new Map([
+  ['Help me choose', 'A dedicated professional fits when you’ll direct the work. A managed team fits recurring work you want us to oversee. Project-based support fits a defined deliverable.'],
+  ['Dedicated remote professionals', 'Your team sets daily priorities. Share the role, tools and hours you need covered.'],
+  ['Managed outsourcing team', 'Gbyte Place manages day-to-day delivery. Share workload, coverage and how you measure quality.'],
+  ['Project-based support', 'We agree on deliverables and a deadline. Share the scope, key dates and how you’ll approve the work.']
+]);
+
+function guideEnquiry(form, service, brief, intent) {
+  const engagement = form.elements.namedItem('Engagement');
+  const requirements = form.elements.namedItem(brief ? 'Requirements' : 'Message');
+  if (!service || !engagement || !requirements || engagement.disabled) return;
+
+  function addGuidance(input, id, source, getText) {
+    const hint = document.createElement('p');
+    hint.id = id;
+    hint.className = 'micro';
+    hint.setAttribute('aria-live', 'polite');
+    input.closest('label').after(hint);
+    const descriptions = input.getAttribute('aria-describedby');
+    input.setAttribute('aria-describedby', [descriptions, id].filter(Boolean).join(' '));
+
+    const update = () => {
+      hint.textContent = getText(source.value);
+      hint.hidden = !hint.textContent;
+    };
+    source.addEventListener('change', update);
+    window.addEventListener('pageshow', update);
+    update();
+  }
+
+  addGuidance(engagement, 'engagement-guidance', engagement, value => engagementGuidance.get(value) || '');
+  if (intent !== 'call' || brief) {
+    addGuidance(requirements, 'service-guidance', service, value => serviceBriefs.get(value) || '');
+  }
+}
+
 const form=document.querySelector('form');
 if(form){
   const field=name=>form.elements.namedItem(name);
@@ -65,6 +116,7 @@ if(form){
       field('email').closest('label').firstChild.textContent='Email address';
     }
   }
+  guideEnquiry(form, service, brief, intent);
   if(brief){
     const details=document.querySelector('#details'), review=document.querySelector('#review'), next=document.querySelector('#forward');
     const show=ready=>{
@@ -78,6 +130,7 @@ if(form){
       if(!form.reportValidity())return;
       document.querySelector('#summary').textContent=[
         service.selectedOptions[0].textContent,
+        'Working arrangement: ' + field('Engagement').value,
         ...['Seats','Experience','Hours','Start','Requirements'].filter(k=>field(k).value).map(k=>k+': '+field(k).value)
       ].join('\n');
       show(true);field('First Name').focus();
